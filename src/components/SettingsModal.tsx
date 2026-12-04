@@ -1,19 +1,29 @@
 import { Volume2, X } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
-import { TimerSettings } from '../types/pomodoro';
+import { ThemePreference, TimerSettings } from '../types/pomodoro';
 import { playGentleChime } from '../utils/sound';
 
 interface SettingsModalProps {
   isOpen: boolean;
   settings: TimerSettings;
+  themePreference: ThemePreference;
+  onChangeThemePreference: (pref: ThemePreference) => void;
   onClose: () => void;
   onSave: (nextSettings: TimerSettings) => void;
   onResetDefault: () => void;
 }
 
+const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
+  { value: 'light', label: 'Terang' },
+  { value: 'dark', label: 'Gelap' },
+  { value: 'system', label: 'Ikuti Sistem' },
+];
+
 export function SettingsModal({
   isOpen,
   settings,
+  themePreference,
+  onChangeThemePreference,
   onClose,
   onSave,
   onResetDefault,
@@ -70,7 +80,7 @@ export function SettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F2421]/30 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1F2421]/30 dark:bg-black/60 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -79,29 +89,68 @@ export function SettingsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
-        className="w-full max-w-md bg-white border border-[#E5E4DF] rounded-2xl shadow-lg overflow-hidden"
+        className="w-full max-w-md bg-white dark:bg-[#181C19] border border-[#E5E4DF] dark:border-[#272D28] rounded-2xl shadow-lg overflow-hidden"
       >
-        <div className="px-6 py-4 border-b border-[#ECECE7] flex items-center justify-between">
-          <h2 id="settings-title" className="font-display text-base font-semibold text-[#1F2421]">
+        <div className="px-6 py-4 border-b border-[#ECECE7] dark:border-[#242925] flex items-center justify-between">
+          <h2
+            id="settings-title"
+            className="font-display text-base font-semibold text-[#1F2421] dark:text-[#ECEFEA]"
+          >
             Pengaturan Timer
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup pengaturan"
-            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#646B66] hover:text-[#1F2421] rounded-lg hover:bg-[#F4F4F0] transition-colors"
+            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#646B66] dark:text-[#98A09A] hover:text-[#1F2421] dark:hover:text-[#ECEFEA] rounded-lg hover:bg-[#F4F4F0] dark:hover:bg-[#222723] transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
-          {/* Duration Settings */}
+          {/* Theme Selection */}
           <div>
-            <h3 className="text-sm font-medium text-[#1F2421] mb-3">Durasi Sesi (menit)</h3>
+            <h3 className="text-sm font-medium text-[#1F2421] dark:text-[#ECEFEA] mb-3">
+              Tampilan Tema
+            </h3>
+            <div
+              role="radiogroup"
+              aria-label="Pilih tema tampilan"
+              className="grid grid-cols-3 gap-1 p-1 bg-[#F4F4F0] dark:bg-[#121513] rounded-xl"
+            >
+              {THEME_OPTIONS.map((opt) => {
+                const isSelected = themePreference === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => onChangeThemePreference(opt.value)}
+                    className={`min-h-[38px] px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                      isSelected
+                        ? 'bg-white dark:bg-[#232824] text-[#1F2421] dark:text-[#ECEFEA] shadow-xs'
+                        : 'text-[#646B66] dark:text-[#98A09A] hover:text-[#1F2421] dark:hover:text-[#ECEFEA]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Duration Settings */}
+          <div className="pt-4 border-t border-[#ECECE7] dark:border-[#242925]">
+            <h3 className="text-sm font-medium text-[#1F2421] dark:text-[#ECEFEA] mb-3">
+              Durasi Sesi (menit)
+            </h3>
             <div className="grid grid-cols-3 gap-3">
               <label className="block">
-                <span className="block text-xs text-[#646B66] mb-1.5">Fokus</span>
+                <span className="block text-xs text-[#646B66] dark:text-[#98A09A] mb-1.5">
+                  Fokus
+                </span>
                 <input
                   type="number"
                   min={1}
@@ -110,12 +159,14 @@ export function SettingsModal({
                   onChange={(e) =>
                     setDraft((d) => ({ ...d, focusMinutes: Number(e.target.value) }))
                   }
-                  className="w-full min-h-[42px] px-3 py-2 font-mono tabular-nums text-sm text-[#1F2421] bg-[#F7F7F5] border border-[#E5E4DF] rounded-xl focus:outline-none focus:border-[#4A7C59] focus:bg-white"
+                  className="w-full min-h-[42px] px-3 py-2 font-mono tabular-nums text-sm text-[#1F2421] dark:text-[#ECEFEA] bg-[#F7F7F5] dark:bg-[#121613] border border-[#E5E4DF] dark:border-[#2A302B] rounded-xl focus:outline-none focus:border-[#4A7C59] dark:focus:border-[#6BA67D] focus:bg-white dark:focus:bg-[#181C19]"
                 />
               </label>
 
               <label className="block">
-                <span className="block text-xs text-[#646B66] mb-1.5">Istirahat Pendek</span>
+                <span className="block text-xs text-[#646B66] dark:text-[#98A09A] mb-1.5">
+                  Istirahat Pendek
+                </span>
                 <input
                   type="number"
                   min={1}
@@ -124,12 +175,14 @@ export function SettingsModal({
                   onChange={(e) =>
                     setDraft((d) => ({ ...d, shortBreakMinutes: Number(e.target.value) }))
                   }
-                  className="w-full min-h-[42px] px-3 py-2 font-mono tabular-nums text-sm text-[#1F2421] bg-[#F7F7F5] border border-[#E5E4DF] rounded-xl focus:outline-none focus:border-[#4A7C59] focus:bg-white"
+                  className="w-full min-h-[42px] px-3 py-2 font-mono tabular-nums text-sm text-[#1F2421] dark:text-[#ECEFEA] bg-[#F7F7F5] dark:bg-[#121613] border border-[#E5E4DF] dark:border-[#2A302B] rounded-xl focus:outline-none focus:border-[#4A7C59] dark:focus:border-[#6BA67D] focus:bg-white dark:focus:bg-[#181C19]"
                 />
               </label>
 
               <label className="block">
-                <span className="block text-xs text-[#646B66] mb-1.5">Istirahat Panjang</span>
+                <span className="block text-xs text-[#646B66] dark:text-[#98A09A] mb-1.5">
+                  Istirahat Panjang
+                </span>
                 <input
                   type="number"
                   min={1}
@@ -138,16 +191,18 @@ export function SettingsModal({
                   onChange={(e) =>
                     setDraft((d) => ({ ...d, longBreakMinutes: Number(e.target.value) }))
                   }
-                  className="w-full min-h-[42px] px-3 py-2 font-mono tabular-nums text-sm text-[#1F2421] bg-[#F7F7F5] border border-[#E5E4DF] rounded-xl focus:outline-none focus:border-[#4A7C59] focus:bg-white"
+                  className="w-full min-h-[42px] px-3 py-2 font-mono tabular-nums text-sm text-[#1F2421] dark:text-[#ECEFEA] bg-[#F7F7F5] dark:bg-[#121613] border border-[#E5E4DF] dark:border-[#2A302B] rounded-xl focus:outline-none focus:border-[#4A7C59] dark:focus:border-[#6BA67D] focus:bg-white dark:focus:bg-[#181C19]"
                 />
               </label>
             </div>
           </div>
 
           {/* Cycle & Auto-start */}
-          <div className="pt-4 border-t border-[#ECECE7] space-y-3.5">
+          <div className="pt-4 border-t border-[#ECECE7] dark:border-[#242925] space-y-3.5">
             <label className="flex items-center justify-between gap-4">
-              <span className="text-sm text-[#1F2421]">Interval istirahat panjang</span>
+              <span className="text-sm text-[#1F2421] dark:text-[#ECEFEA]">
+                Interval istirahat panjang
+              </span>
               <div className="flex items-center gap-2">
                 <input
                   type="number"
@@ -157,14 +212,16 @@ export function SettingsModal({
                   onChange={(e) =>
                     setDraft((d) => ({ ...d, longBreakInterval: Number(e.target.value) }))
                   }
-                  className="w-16 min-h-[38px] px-2.5 py-1.5 text-center font-mono tabular-nums text-sm text-[#1F2421] bg-[#F7F7F5] border border-[#E5E4DF] rounded-lg focus:outline-none focus:border-[#4A7C59]"
+                  className="w-16 min-h-[38px] px-2.5 py-1.5 text-center font-mono tabular-nums text-sm text-[#1F2421] dark:text-[#ECEFEA] bg-[#F7F7F5] dark:bg-[#121613] border border-[#E5E4DF] dark:border-[#2A302B] rounded-lg focus:outline-none focus:border-[#4A7C59] dark:focus:border-[#6BA67D]"
                 />
-                <span className="text-xs text-[#646B66]">sesi</span>
+                <span className="text-xs text-[#646B66] dark:text-[#98A09A]">sesi</span>
               </div>
             </label>
 
             <label className="flex items-center justify-between gap-4 cursor-pointer min-h-[36px]">
-              <span className="text-sm text-[#1F2421]">Mulai istirahat secara otomatis</span>
+              <span className="text-sm text-[#1F2421] dark:text-[#ECEFEA]">
+                Mulai istirahat secara otomatis
+              </span>
               <input
                 type="checkbox"
                 checked={draft.autoStartBreaks}
@@ -176,7 +233,9 @@ export function SettingsModal({
             </label>
 
             <label className="flex items-center justify-between gap-4 cursor-pointer min-h-[36px]">
-              <span className="text-sm text-[#1F2421]">Mulai fokus berikutnya otomatis</span>
+              <span className="text-sm text-[#1F2421] dark:text-[#ECEFEA]">
+                Mulai fokus berikutnya otomatis
+              </span>
               <input
                 type="checkbox"
                 checked={draft.autoStartFocus}
@@ -189,9 +248,11 @@ export function SettingsModal({
           </div>
 
           {/* Sound & Notification */}
-          <div className="pt-4 border-t border-[#ECECE7] space-y-3.5">
+          <div className="pt-4 border-t border-[#ECECE7] dark:border-[#242925] space-y-3.5">
             <label className="flex items-center justify-between gap-4 cursor-pointer min-h-[36px]">
-              <span className="text-sm text-[#1F2421]">Lonceng lembut saat sesi selesai</span>
+              <span className="text-sm text-[#1F2421] dark:text-[#ECEFEA]">
+                Lonceng lembut saat sesi selesai
+              </span>
               <input
                 type="checkbox"
                 checked={draft.soundEnabled}
@@ -205,7 +266,9 @@ export function SettingsModal({
             {draft.soundEnabled && (
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 flex-1">
-                  <span className="text-xs text-[#646B66] shrink-0">Volume</span>
+                  <span className="text-xs text-[#646B66] dark:text-[#98A09A] shrink-0">
+                    Volume
+                  </span>
                   <input
                     type="range"
                     min={0.1}
@@ -222,9 +285,12 @@ export function SettingsModal({
                 <button
                   type="button"
                   onClick={() => playGentleChime(draft.soundVolume)}
-                  className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1F2421] bg-[#F4F4F0] hover:bg-[#EAEAE4] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1F2421] dark:text-[#ECEFEA] bg-[#F4F4F0] dark:bg-[#222723] hover:bg-[#EAEAE4] dark:hover:bg-[#2B312C] rounded-lg transition-colors whitespace-nowrap shrink-0"
                 >
-                  <Volume2 className="w-3.5 h-3.5 text-[#646B66]" aria-hidden="true" />
+                  <Volume2
+                    className="w-3.5 h-3.5 text-[#646B66] dark:text-[#98A09A]"
+                    aria-hidden="true"
+                  />
                   <span>Uji Suara</span>
                 </button>
               </div>
@@ -232,16 +298,22 @@ export function SettingsModal({
 
             {notifPermission !== 'unsupported' && (
               <div className="flex items-center justify-between gap-4 pt-1">
-                <span className="text-sm text-[#1F2421]">Notifikasi desktop</span>
+                <span className="text-sm text-[#1F2421] dark:text-[#ECEFEA]">
+                  Notifikasi desktop
+                </span>
                 {notifPermission === 'granted' ? (
-                  <span className="text-xs text-[#4A7C59] font-medium">Aktif</span>
+                  <span className="text-xs text-[#4A7C59] dark:text-[#7EB58D] font-medium">
+                    Aktif
+                  </span>
                 ) : notifPermission === 'denied' ? (
-                  <span className="text-xs text-[#646B66]">Diblokir browser</span>
+                  <span className="text-xs text-[#646B66] dark:text-[#98A09A]">
+                    Diblokir browser
+                  </span>
                 ) : (
                   <button
                     type="button"
                     onClick={requestNotifications}
-                    className="min-h-[36px] px-3 py-1.5 text-xs font-medium text-[#4A7C59] border border-[#4A7C59]/30 hover:bg-[#4A7C59]/5 rounded-lg transition-colors whitespace-nowrap"
+                    className="min-h-[36px] px-3 py-1.5 text-xs font-medium text-[#4A7C59] dark:text-[#7EB58D] border border-[#4A7C59]/30 dark:border-[#6BA67D]/35 hover:bg-[#4A7C59]/5 dark:hover:bg-[#6BA67D]/10 rounded-lg transition-colors whitespace-nowrap"
                   >
                     Izinkan Notifikasi
                   </button>
@@ -251,14 +323,14 @@ export function SettingsModal({
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-4 border-t border-[#ECECE7] flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[#ECECE7] dark:border-[#242925] flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => {
                 onResetDefault();
                 onClose();
               }}
-              className="min-h-[42px] px-3 py-2 text-xs font-medium text-[#646B66] hover:text-[#1F2421] transition-colors whitespace-nowrap"
+              className="min-h-[42px] px-3 py-2 text-xs font-medium text-[#646B66] dark:text-[#98A09A] hover:text-[#1F2421] dark:hover:text-[#ECEFEA] transition-colors whitespace-nowrap"
             >
               Kembalikan Default
             </button>
@@ -267,13 +339,13 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[42px] px-4 py-2 text-sm font-medium text-[#646B66] hover:text-[#1F2421] rounded-xl transition-colors"
+                className="min-h-[42px] px-4 py-2 text-sm font-medium text-[#646B66] dark:text-[#98A09A] hover:text-[#1F2421] dark:hover:text-[#ECEFEA] rounded-xl transition-colors"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="min-h-[42px] px-5 py-2 text-sm font-medium text-white bg-[#4A7C59] hover:bg-[#3E6A4B] rounded-xl transition-colors whitespace-nowrap"
+                className="min-h-[42px] px-5 py-2 text-sm font-medium text-white bg-[#4A7C59] hover:bg-[#3E6A4B] dark:hover:bg-[#578E67] rounded-xl transition-colors whitespace-nowrap"
               >
                 Simpan
               </button>

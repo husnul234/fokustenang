@@ -2,6 +2,8 @@ export type TimerMode = 'focus' | 'shortBreak' | 'longBreak';
 
 export type TaskFilter = 'all' | 'active' | 'completed';
 
+export type ThemePreference = 'light' | 'dark' | 'system';
+
 export interface Task {
   id: string;
   title: string;

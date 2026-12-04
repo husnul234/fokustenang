@@ -20,7 +20,7 @@ interface TimerPanelProps {
 const MODE_ACCENTS: Record<
   TimerMode,
   {
-    ringStroke: string;
+    ringStrokeClass: string;
     buttonBg: string;
     buttonHover: string;
     focusOutline: string;
@@ -28,25 +28,25 @@ const MODE_ACCENTS: Record<
   }
 > = {
   focus: {
-    ringStroke: '#4A7C59',
+    ringStrokeClass: 'stroke-[#4A7C59] dark:stroke-[#6BA67D]',
     buttonBg: 'bg-[#4A7C59]',
-    buttonHover: 'hover:bg-[#3E6A4B]',
+    buttonHover: 'hover:bg-[#3E6A4B] dark:hover:bg-[#578E67]',
     focusOutline: 'focus-visible:outline-[#4A7C59]',
-    subtleText: 'text-[#3E6A4B]',
+    subtleText: 'text-[#3E6A4B] dark:text-[#7EB58D]',
   },
   shortBreak: {
-    ringStroke: '#4B6B88',
+    ringStrokeClass: 'stroke-[#4B6B88] dark:stroke-[#6D93B5]',
     buttonBg: 'bg-[#4B6B88]',
-    buttonHover: 'hover:bg-[#3F5B74]',
+    buttonHover: 'hover:bg-[#3F5B74] dark:hover:bg-[#597B9B]',
     focusOutline: 'focus-visible:outline-[#4B6B88]',
-    subtleText: 'text-[#3F5B74]',
+    subtleText: 'text-[#3F5B74] dark:text-[#86A9C9]',
   },
   longBreak: {
-    ringStroke: '#6C6282',
+    ringStrokeClass: 'stroke-[#6C6282] dark:stroke-[#968AB0]',
     buttonBg: 'bg-[#6C6282]',
-    buttonHover: 'hover:bg-[#5B526F]',
+    buttonHover: 'hover:bg-[#5B526F] dark:hover:bg-[#7B7093]',
     focusOutline: 'focus-visible:outline-[#6C6282]',
-    subtleText: 'text-[#5B526F]',
+    subtleText: 'text-[#5B526F] dark:text-[#ABA0C4]',
   },
 };
 
@@ -79,13 +79,13 @@ export function TimerPanel({
   return (
     <section
       aria-label="Pengatur waktu Pomodoro"
-      className="bg-white border border-[#E5E4DF] rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-between"
+      className="bg-white dark:bg-[#181C19] border border-[#E5E4DF] dark:border-[#272D28] rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-between transition-colors duration-300"
     >
       {/* Mode Switcher */}
       <div
         role="tablist"
         aria-label="Pilih mode timer"
-        className="w-full max-w-md grid grid-cols-3 gap-1 p-1 bg-[#F4F4F0] rounded-xl"
+        className="w-full max-w-md grid grid-cols-3 gap-1 p-1 bg-[#F4F4F0] dark:bg-[#121513] rounded-xl"
       >
         {MODES.map((m) => {
           const isSelected = mode === m;
@@ -98,8 +98,8 @@ export function TimerPanel({
               onClick={() => onSelectMode(m)}
               className={`min-h-[40px] px-2.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors duration-150 whitespace-nowrap truncate ${
                 isSelected
-                  ? 'bg-white text-[#1F2421] shadow-xs'
-                  : 'text-[#646B66] hover:text-[#1F2421]'
+                  ? 'bg-white dark:bg-[#232824] text-[#1F2421] dark:text-[#ECEFEA] shadow-xs'
+                  : 'text-[#646B66] dark:text-[#98A09A] hover:text-[#1F2421] dark:hover:text-[#ECEFEA]'
               } ${accent.focusOutline} focus-visible:outline-2 focus-visible:outline-offset-1`}
             >
               {MODE_LABELS[m]}
@@ -120,27 +120,26 @@ export function TimerPanel({
             cy="132"
             r={radius}
             fill="none"
-            stroke="#ECECE7"
             strokeWidth="6"
+            className="stroke-[#ECECE7] dark:stroke-[#262C27] transition-colors duration-300"
           />
           <circle
             cx="132"
             cy="132"
             r={radius}
             fill="none"
-            stroke={accent.ringStroke}
             strokeWidth="6"
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
-            className="transition-[stroke-dashoffset,stroke] duration-300 ease-out"
+            className={`${accent.ringStrokeClass} transition-[stroke-dashoffset,stroke] duration-300 ease-out`}
           />
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center select-none">
           <time
             aria-live="off"
-            className="font-mono tabular-nums text-5xl sm:text-[3.5rem] font-semibold tracking-tight text-[#1F2421] leading-none"
+            className="font-mono tabular-nums text-5xl sm:text-[3.5rem] font-semibold tracking-tight text-[#1F2421] dark:text-[#ECEFEA] leading-none"
           >
             {formatTimeMs(remainingMs)}
           </time>
@@ -153,13 +152,13 @@ export function TimerPanel({
       {/* Active Task Context */}
       <div className="w-full max-w-sm mb-6 text-center min-h-[44px] flex items-center justify-center">
         {activeTask ? (
-          <div className="inline-flex items-center gap-2 text-sm text-[#646B66] max-w-full">
+          <div className="inline-flex items-center gap-2 text-sm text-[#646B66] dark:text-[#98A09A] max-w-full">
             <span className="shrink-0">Fokus pada:</span>
-            <span className="font-medium text-[#1F2421] truncate max-w-[180px] sm:max-w-[210px]">
+            <span className="font-medium text-[#1F2421] dark:text-[#ECEFEA] truncate max-w-[180px] sm:max-w-[210px]">
               {activeTask.title}
             </span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums text-xs text-[#646B66] shrink-0">
+            <span className="font-mono tabular-nums text-xs text-[#646B66] dark:text-[#98A09A] shrink-0">
               {activeTask.completedSessions}/{activeTask.targetSessions}
             </span>
             <button
@@ -167,13 +166,13 @@ export function TimerPanel({
               onClick={onClearActiveTask}
               aria-label="Lepas tugas aktif"
               title="Lepas tugas aktif"
-              className="p-1.5 text-[#646B66] hover:text-[#1F2421] rounded-md hover:bg-[#F4F4F0] transition-colors shrink-0"
+              className="p-1.5 text-[#646B66] dark:text-[#98A09A] hover:text-[#1F2421] dark:hover:text-[#ECEFEA] rounded-md hover:bg-[#F4F4F0] dark:hover:bg-[#232824] transition-colors shrink-0"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         ) : (
-          <p className="text-sm text-[#646B66]">
+          <p className="text-sm text-[#646B66] dark:text-[#98A09A]">
             Pilih salah satu tugas di daftar untuk melacak sesi
           </p>
         )}
@@ -186,7 +185,7 @@ export function TimerPanel({
           onClick={onReset}
           aria-label="Atur ulang waktu"
           title="Atur ulang waktu"
-          className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-3.5 text-[#646B66] hover:text-[#1F2421] bg-[#F4F4F0] hover:bg-[#EAEAE4] rounded-xl transition-colors duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A7C59]"
+          className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-3.5 text-[#646B66] dark:text-[#98A09A] hover:text-[#1F2421] dark:hover:text-[#ECEFEA] bg-[#F4F4F0] dark:bg-[#222723] hover:bg-[#EAEAE4] dark:hover:bg-[#2B312C] rounded-xl transition-colors duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A7C59]"
         >
           <RotateCcw className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -214,14 +213,14 @@ export function TimerPanel({
           onClick={onSkip}
           aria-label="Lewati ke fase berikutnya"
           title="Lewati ke fase berikutnya"
-          className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-3.5 text-[#646B66] hover:text-[#1F2421] bg-[#F4F4F0] hover:bg-[#EAEAE4] rounded-xl transition-colors duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A7C59]"
+          className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-3.5 text-[#646B66] dark:text-[#98A09A] hover:text-[#1F2421] dark:hover:text-[#ECEFEA] bg-[#F4F4F0] dark:bg-[#222723] hover:bg-[#EAEAE4] dark:hover:bg-[#2B312C] rounded-xl transition-colors duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A7C59]"
         >
           <SkipForward className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 
       {/* Quiet Cycle Footer */}
-      <div className="mt-6 pt-5 border-t border-[#ECECE7] w-full flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-[#646B66]">
+      <div className="mt-6 pt-5 border-t border-[#ECECE7] dark:border-[#242925] w-full flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-[#646B66] dark:text-[#98A09A]">
         <span className="tabular-nums">
           Siklus {currentCycleNumber} dari {longBreakInterval}
         </span>
