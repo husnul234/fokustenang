@@ -1,0 +1,6 @@
+{
+  "name": "TenangFokus",
+  "description": "Aplikasi pengatur waktu Pomodoro minimalis berbahasa Indonesia dengan daftar tugas dan target sesi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
